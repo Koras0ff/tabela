@@ -2,11 +2,13 @@
 
 This is a tool for annotating **linguistic landscape** photos in your web browser. You can draw boxes around the signs in your photos and note their languages, scripts and categories (concept, discourse, directedness, form …) and blue faces, plates, and sensitive information on your photos. You can also group signs by owner (actor) and save all data as an Excel or JSON file.
 
-**Your photos stay on your computer.** Nothing is uploaded to an external server where the owner of this repository or someone else can see.
+**Your photos stay on your computer.** Nothing is uploaded to an external server where the owner of this repository or someone else can see it.
+
+I embedded the taxonomies and categories used in [Lingscape](https://lingscape.app/taxonomies.html) in this project. If you wish, you can add your own category for the annotation. You can also add or remove classes in the existing categories. The tool is quite flexible in this sense.
 
 ## How to use it
 
-1. Open the tool (open [GitHub Pages address](https://Koras0ff.github.io/linguistic-landscape-annotator/), or download `index.html` in this folder and run it in your computer).
+1. Open the tool (open [GitHub Pages address](https://Koras0ff.github.io/linguistic-landscape-annotator/), or download `index.html` in this folder and run it on your computer).
 2. Click **Open photo folder** and choose the folder with your photos. The photos can be in one folder or in sub-folders. The accepted image formats are JPG, PNG, WebP or HEIC (iPhone photos).
 3. For a new folder, choose a starting setup. Then start annotating.
 
@@ -17,7 +19,7 @@ Your work is saved in the photo folder, in a file called `ll_project.json`. To c
 | Chrome, Edge, Opera (on a computer) | The tool saves your work in the photo folder by itself. |
 | Firefox, Safari | The tool cannot save into the folder. Your work is kept in the browser. Click **Save project file** from time to time and put the downloaded `ll_project.json` into the photo folder. |
 
-I personally use Opera while testing this tool and I would recommend to use Chrome, Edge, or Opera. But, Firefox and Safari are also usable.
+I personally use Opera while testing this tool, and I would recommend using Chrome, Edge, or Opera. But, Firefox and Safari are also usable.
 
 Phones and tablets do not work. The **Guide** button in the tool explains everything step by step.
 
@@ -34,7 +36,7 @@ Phones and tablets do not work. The **Guide** button in the tool explains everyt
 
 ### Working in a team
 
-One person can share the labels as a **team setup** (Settings → Config ID & sharing → *Copy team setup code* or *Download team setup file*). The others then can load it and everyone will have the same **Config ID**. The same Config ID means the same labels: the same label lists and sub-labels, and the same choice between one or several labels. Language buttons, language lists, descriptions and "required" do not count, so everyone can set these up as they like. 
+One person can share the labels as a **team setup** (Settings → Config ID & sharing → *Copy team setup code* or *Download team setup file*). The others then can load it, and everyone will have the same **Config ID**. The same Config ID means the same labels: the same label lists and sub-labels, and the same choice between one or several labels. Language buttons, language lists, descriptions and "required" do not count, so everyone can set these up as they like. 
 
 The ConfigID setting is my solution to cowork in this static website. Alternatively, you can just let each other know which labels you use.
 
@@ -43,7 +45,7 @@ The ConfigID setting is my solution to cowork in this static website. Alternativ
 - **Settings → Combine projects** adds your colleagues' work to your project. By doing so, labels that someone added are added for everyone. If two people changed the same label in different ways, the tool stops and shows it.
 
 A link can choose the starting setup for new projects, for example `https://Koras0ff.github.io/linguistic-landscape-annotator/?config=georgia`. The setups (Empty, Georgia, Helsinki, Bishkek) are in `tools/presets_src/presets.py`.
-Currently, the presets cover Georgia, Helsinki, and Bishkek. They are mainly used for providing a different label scheme for each country. For instance, Georgia setup automatically adds the Georgia language for the language list while Helsinki adds Finnish. So, selecting Empty does not hurt that much if your data is not from one of these places.
+Currently, the presets cover Georgia, Helsinki, and Bishkek. They are mainly used for providing a different label scheme for each country. For instance, the Georgia setup automatically adds the Georgia language to the language list while Helsinki adds Finnish. So, selecting Empty does not hurt that much if your data is not from one of these places.
 
 ### Keys (press `?` in the tool for all of them)
 
