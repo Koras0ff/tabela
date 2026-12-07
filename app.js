@@ -54,12 +54,15 @@ const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/'))
 // ───────────────────────── config & id ─────────────────────────
 const starterOf = k => P.starters[k] || P.starters[P.defaultStarter];
 let curStarter = null;          // the starter config of the open project (for "reset to defaults")
+// How linguality is counted (Settings → Languages · scripts). The same rule is used by ll_project.py.
+const LING_DEFAULT = { und: false, intl: true, blend: 'split' };       // Und not counted, International counted, "Russian-Kyrgyz" = two languages
+const lingRule = () => ({ ...LING_DEFAULT, ...((S && S.config && S.config.linguality) || {}) });
 function defaultConfig(starter) {
   const st = starterOf(starter || curStarter);
   const taxonomies = P.defaultTaxonomies.map(k => clone(P.library.find(t => t.key === k))).filter(Boolean);
   const used = [];
   const pairs = st.pairs.map(([language, script]) => { const key = uniqueKey(slug(language + '-' + script), used); used.push(key); return { key, language, script }; });
-  return { actorsEnabled: false, taxonomies, pairs, languages: [...st.languages], scripts: [...st.scripts] };      // actors: switch on in Settings → Actors
+  return { actorsEnabled: false, taxonomies, pairs, languages: [...st.languages], scripts: [...st.scripts], linguality: { ...LING_DEFAULT } };      // actors: switch on in Settings → Actors
 }
 // The Config ID says "same taxonomy": the taxonomies used, their labels and sub-labels, single / multiple choice,
 // sign or actor level, and actors on / off. It ignores everything that does not change what can be recorded:
@@ -538,6 +541,7 @@ function adoptProject(o) {
   }
   if (!Array.isArray(p.config.languages)) p.config.languages = [...starterOf(o.starter).languages];
   if (!Array.isArray(p.config.scripts)) p.config.scripts = [...starterOf(o.starter).scripts];
+  p.config.linguality = { ...LING_DEFAULT, ...(p.config.linguality || {}) };
   for (const t of p.config.taxonomies) if (t.key === 'concept') for (const v of t.values) if (/^used \d+× in /.test(v.description || '')) v.description = '';     // older versions wrote usage counts here
   for (const b of p.blurs) if (!b.annotator && p.annotator) b.annotator = p.annotator;
   for (const sg of Object.values(p.signs)) {
@@ -1270,7 +1274,14 @@ function zoomToBox(id) {
   applyView(); renderOverlay();
 }
 const toggleZoomBox = id => (view.zoomId === id ? fitView() : zoomToBox(id));
-const go = d => { const n = cur + d; if (n >= 0 && n < FILES.length) showPhoto(n); };
+// Is photo i in the list as it is shown now (status filter and search)?
+function inList(i) {
+  const F = FILES[i]; if (!F) return false;
+  const q = (($('#psearch') || {}).value || '').trim().toLowerCase();
+  return inFilter(filter, statusPC(F.path)) && (!q || F.path.toLowerCase().includes(q));
+}
+// ← → move to the previous / next photo of the list as it is shown (e.g. only "Not finished")
+const go = d => { for (let n = cur + d; n >= 0 && n < FILES.length; n += d) if (inList(n)) { showPhoto(n); return; } };
 
 // ───────────────────────── overlay rendering ─────────────────────────
 const PALETTE = ['#f2b134', '#46b3e6', '#ef6f5e', '#8fd17f', '#c99ae8', '#f5e050', '#5fd3c4', '#f59ac0', '#d9a066', '#b8c2cc'];      // bright enough to read on any photo
@@ -1407,6 +1418,12 @@ function cycleBox(dir) {
 }
 
 // ───────────────────────── keyboard ─────────────────────────
+// A clicked button keeps the keyboard focus, so Enter would press it again (e.g. Undo, a filter).
+// Outside dialogs, give the keyboard back to the photo after every click on a button.
+window.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button, summary');
+  if (b && !b.closest('dialog') && document.activeElement === b) b.blur();
+});
 window.addEventListener('keydown', e => {
   const tg = e.target.tagName;
   if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || document.querySelector('dialog[open]')) return;
@@ -1426,7 +1443,6 @@ window.addEventListener('keydown', e => {
   if (k === 'n') { nextOpen(); return; }
   if (k === 'e') { nextProblem(); return; }
   if (k === 'l') { if (selSigns().length === 1) { e.preventDefault(); focusLanguage(); } return; }
-  if (k === 'c') { copyPrev(); return; }
   if (k === 'tab') { if (tg === 'BODY') { e.preventDefault(); cycleBox(e.shiftKey ? -1 : 1); } return; }
   if (k === 's') { stickyNow = e.shiftKey; setTool('sign'); } else if (k === 'b') { stickyNow = e.shiftKey; setTool('blur'); } else if (k === 'v') setTool('select');
   else if (k === 'f') fitView();
@@ -1449,13 +1465,44 @@ window.addEventListener('keyup', e => {
   if (e.key.toLowerCase() === 'r') rDown = false;
   if (e.key.toLowerCase() === 'h' && peek) { peek = false; renderOverlay(); }
 });
+// ── spelling of language names ──
+// Known spellings: the tool's language list, the project's suggested languages and the language buttons.
+const knownLangs = () => [...new Set([...P.languages, ...S.config.languages, ...S.config.pairs.map(p => p.language)].map(x => (x || '').trim()).filter(Boolean))];
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);   // swapped letters
+  }
+  return d[a.length][b.length];
+}
+// "georgian" -> "Georgian" (the known spelling); "Gerogian" -> unknown, with the suggestion "Georgian".
+// A tag like "Russian-Kyrgyz" is checked part by part.
+function checkLang(v) {
+  const known = knownLangs(), lower = new Map(known.map(k => [k.toLowerCase(), k])), unknown = [];
+  const parts = (v || '').split('-').map(x => x.trim()).filter(Boolean).map(part => {
+    const hit = lower.get(part.toLowerCase()); if (hit) return hit;
+    const lim = part.length <= 5 ? 1 : 2; let best = null, bd = 99;
+    for (const k of known) { const dd = editDist(part.toLowerCase(), k.toLowerCase()); if (dd < bd) { bd = dd; best = k; } }
+    unknown.push({ part, suggest: bd <= lim ? best : null }); return part;
+  });
+  return { fixed: parts.join('-'), unknown };
+}
 const samePair = (a, b) => a.language.toLowerCase() === b.language.toLowerCase() && a.script === b.script;
 const isIntl = l => (l || '').trim().toLowerCase() === 'international';       // like make_review: International is always a proper name
 function addPair(sid, pr) { S.signs[sid].pairs.push({ language: pr.language, script: pr.script, proper_name: isIntl(pr.language) }); }   // duplicates are allowed on purpose
 // linguality is never chosen by hand: it is the number of distinct languages on the sign
-function lingOf(sid) {     // same rule as make_review: blended tags ("Russian-Kyrgyz") are split, "Und" does not count
-  const names = new Set();
-  for (const p of S.signs[sid].pairs) for (const part of (p.language || '').split('-')) { const n = part.trim().toLowerCase(); if (n && n !== 'und') names.add(n); }
+function lingOf(sid) {     // the project's rule (lingRule): count Und? count International? "Russian-Kyrgyz" as one or two languages?
+  const r = lingRule(), names = new Set();
+  for (const p of S.signs[sid].pairs) {
+    const tag = (p.language || '').trim();
+    for (const part of (r.blend === 'one' ? [tag] : tag.split('-'))) {
+      const n = part.trim().toLowerCase();
+      if (!n || (n === 'und' && !r.und) || (n === 'international' && !r.intl)) continue;
+      names.add(n);
+    }
+  }
   const n = names.size; return n === 0 ? '' : (['', 'monolingual', 'bilingual', 'trilingual', 'quadrilingual'][n] || 'multilingual');
 }
 
@@ -1482,7 +1529,7 @@ function missingRequired(path) {
 let pendingDone = null;
 function toggleDone() {
   if (!curPath || loading || status(curPath) === 'excluded') return;
-  if ((S.photos[curPath] || {}).done) { delete S.photos[curPath].done; commit(); toast('Photo reopened'); return; }
+  if ((S.photos[curPath] || {}).done) { toast('This photo is finished. To change it again, click “Reopen” above the photo. N goes to the next unfinished photo.', 4500); return; }
   const apps = appsIn(curPath);
   if (!apps.length) { toast('There are no sign boxes on this photo yet. Draw one (S), or press X to leave the photo out.', 4000); return; }
   const miss = missingRequired(curPath);
@@ -1494,21 +1541,26 @@ function toggleDone() {
   }
   pendingDone = null;
   (S.photos[curPath] = S.photos[curPath] || {}).done = true; commit();
-  const nx = FILES.findIndex((F, i) => i > cur && ['todo', 'progress'].includes(statusPC(F.path)));
+  const open = i => ['todo', 'progress'].includes(statusPC(FILES[i].path));
+  let nx = FILES.findIndex((F, i) => i > cur && open(i) && inList(i));
+  if (nx < 0) nx = FILES.findIndex((F, i) => i > cur && open(i));
   if (nx >= 0) showPhoto(nx); else toast('Done. There are no open photos after this one. N starts again from the beginning.');
 }
+function reopenPhoto() { if (curPath && (S.photos[curPath] || {}).done) { delete S.photos[curPath].done; commit(); toast('Photo reopened'); } }
 function toggleExclude() {
   if (!curPath || loading) return;
   if (status(curPath) === 'excluded') { doRestore(); toast('Photo brought back'); return; }
   const n = appsIn(curPath).length + blursIn(curPath).length;
   excludePhoto(curPath); SEL = []; commit();
   toast(`Photo left out${n ? ` (${n} box${n > 1 ? 'es' : ''} removed)` : ''} · Ctrl+Z brings it back`, 4000);
-  const nx = FILES.findIndex((F, i) => i > cur && statusPC(F.path) !== 'excluded');
+  let nx = FILES.findIndex((F, i) => i > cur && statusPC(F.path) !== 'excluded' && inList(i));
+  if (nx < 0) nx = FILES.findIndex((F, i) => i > cur && statusPC(F.path) !== 'excluded');
   if (nx >= 0) showPhoto(nx);
 }
 const doExclude = toggleExclude;
 function nextOpen() {            // next photo that is "to do" or "in progress", wrapping around
-  for (let d = 1; d <= FILES.length; d++) { const i = (cur + d) % FILES.length; if (['todo', 'progress'].includes(statusPC(FILES[i].path))) { showPhoto(i); return; } }
+  for (let d = 1; d <= FILES.length; d++) { const i = (cur + d) % FILES.length; if (['todo', 'progress'].includes(statusPC(FILES[i].path)) && (filter === 'all' || inList(i))) { showPhoto(i); return; } }
+  if (filter !== 'all') for (let d = 1; d <= FILES.length; d++) { const i = (cur + d) % FILES.length; if (['todo', 'progress'].includes(statusPC(FILES[i].path))) { showPhoto(i); return; } }
   toast('All photos are done or left out.');
 }
 async function nextProblem() {   // next sign that still needs a language or a required label, starting after the selected box
@@ -1531,28 +1583,6 @@ function focusLanguage() {
   if (empty < 0) { s.pairs.push({ language: '', script: '', proper_name: false }); focusPair = true; commit(); return; }
   const ins = document.querySelectorAll('#right .pair-lang'); if (ins[empty]) ins[empty].focus();
 }
-let curSign = null, prevSign = null;      // "previous sign" for C = the sign you had selected before this one
-function trackSign() {
-  const ss = selSigns(); if (ss.length !== 1 || ss[0] === curSign) return;
-  if (curSign && S.signs[curSign]) prevSign = curSign; curSign = ss[0];
-}
-function copyPrev() {
-  const ss = selSigns(); if (!ss.length) { toast('Click a sign first. Then C copies the languages and labels of the sign before.'); return; }
-  const from = prevSign && S.signs[prevSign] ? prevSign : null;
-  if (!from || ss.includes(from)) { toast('There is no sign before this one to copy from.'); return; }
-  const src = S.signs[from];
-  for (const sid of ss) {
-    const s = S.signs[sid];
-    for (const p of src.pairs) if (!s.pairs.some(q => samePair(q, p) && !!q.proper_name === !!p.proper_name)) s.pairs.push({ ...p });
-    for (const t of S.config.taxonomies) {
-      const v = holder(from, t)[t.key]; if (!v || !v.length) continue;
-      const h = holder(sid, t); if (h === holder(from, t)) continue;
-      if (effLevel(t) === 'actor' && (h[t.key] || []).length) continue;        // never overwrite another actor's labels
-      h[t.key] = [...v];
-    }
-  }
-  commit(); toast(`Languages and labels copied from s${num(from)}`);
-}
 function doRestore() { delete S.photos[curPath]; if (META[curPath]) META[curPath].exif = null; ensureMeta(curPath); commit(); }
 
 // ───────────────────────── refresh ─────────────────────────
@@ -1563,7 +1593,9 @@ function refresh(noPanel) {
 // ───────────────────────── photo list (built once, updated in place) ─────────────────────────
 const ROWS = new Map(); let thumbIO = null, FIDX = new Map();
 const idxOf = p => (FIDX.has(p) ? FIDX.get(p) : -1);
-const FILTERS = [['all', 'All'], ['todo', 'To do'], ['progress', 'In progress'], ['done', 'Done'], ['excluded', 'Excluded']];
+const FILTERS = [['all', 'All'], ['open', 'Not finished'], ['progress', 'In progress'], ['done', 'Done'], ['excluded', 'Excluded']];
+// does a photo with status st belong to filter f? ("Not finished" = to do + in progress)
+const inFilter = (f, st) => f === 'all' || f === st || (f === 'open' && (st === 'todo' || st === 'progress'));
 function buildList() {
   const box = $('#plist'); box.replaceChildren(); ROWS.clear(); FIDX = new Map(FILES.map((f, i) => [f.path, i]));
   if (thumbIO) thumbIO.disconnect();
@@ -1577,16 +1609,17 @@ function buildList() {
   for (const [k, l] of FILTERS) fb.append(el('button', { class: 'btn', 'data-f': k, onclick: () => { filter = k; updateList(); } }, l));
 }
 $('#psearch').oninput = () => updateList();
+$('#psearch').onkeydown = ev => { if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); } };
 function updateList() {
-  const counts = { all: FILES.length, todo: 0, progress: 0, done: 0, excluded: 0 }, q = ($('#psearch').value || '').trim().toLowerCase();
+  const counts = { all: FILES.length, open: 0, todo: 0, progress: 0, done: 0, excluded: 0 }, q = ($('#psearch').value || '').trim().toLowerCase();
   for (const F of FILES) {
     const R = ROWS.get(F.path); if (!R) continue;
-    const st = statusPC(F.path); counts[st]++;
+    const st = statusPC(F.path); counts[st]++; if (st === 'todo' || st === 'progress') counts.open++;
     const cls = 'prow ' + st + (F.path === curPath ? ' cur' : ''); if (R.row.className !== cls) R.row.className = cls;
     const gl = GLYPH[st]; if (R.glyph.textContent !== gl) R.glyph.textContent = gl;
     const c = PC.get(F.path), txt = c ? (c.bad ? `${c.n} · ${c.bad}!` : String(c.n)) : ''; if (R.cnt.textContent !== txt) R.cnt.textContent = txt;
     R.cnt.classList.toggle('bad', !!(c && c.bad));
-    const hide = !((filter === 'all' || filter === st) && (!q || F.path.toLowerCase().includes(q))); if (R.row.hidden !== hide) R.row.hidden = hide;
+    const hide = !(inFilter(filter, st) && (!q || F.path.toLowerCase().includes(q))); if (R.row.hidden !== hide) R.row.hidden = hide;
   }
   const fb = $('#filters');
   FILTERS.forEach(([k, l], i) => { const b = fb.children[i]; if (b) { b.textContent = `${l} ${counts[k]}`; b.classList.toggle('on', filter === k); } });
@@ -1690,7 +1723,8 @@ function renderBar() {
     el('span', { class: 'meta gps', title: ex && ex.lat != null ? `GPS from the photo: ${ex.lat}, ${ex.lon}` : 'GPS from the photo (EXIF)' }, ex && ex.lat != null ? `${ex.lat.toFixed(5)}, ${ex.lon.toFixed(5)}` : (ex ? 'no GPS' : '')),
     el('span', { style: 'flex:1' }));
   if (st === 'excluded') b.append(el('button', { class: 'btn', onclick: toggleExclude, title: 'X' }, 'Restore photo', el('kbd', {}, 'X')));
-  else b.append(el('button', { class: 'btn' + (st === 'done' ? '' : ' ok'), onclick: toggleDone, title: 'Mark the photo done and go to the next open one (Enter)' }, st === 'done' ? 'Reopen' : 'Mark done', el('kbd', {}, '↵')),
+  else b.append((st === 'done' ? el('button', { class: 'btn', id: 'b-reopen', onclick: reopenPhoto, title: 'Make this photo unfinished again, so you can change it' }, 'Reopen')
+      : el('button', { class: 'btn ok', onclick: toggleDone, title: 'Mark the photo done and go to the next unfinished one (Enter)' }, 'Mark done', el('kbd', {}, '↵'))),
     el('button', { class: 'btn danger', onclick: doExclude, title: 'Leave this photo out (X, undo with Ctrl+Z)' }, 'Exclude', el('kbd', {}, 'X')), el('button', { class: 'btn', onclick: fitView, title: 'Fit to window (F)' }, 'Fit'));
 }
 function updHint() {
@@ -1773,19 +1807,21 @@ let focusPair = false;
 function updLangList() {
   const used = Object.values(S.signs).flatMap(x => x.pairs), q = S.config.pairs;
   const fill = (id, arr) => $(id).replaceChildren(...[...new Set(arr.filter(Boolean))].sort().map(v => el('option', { value: v })));
-  fill('#dl-lang', [...S.config.languages, ...q.map(p => p.language), ...used.map(p => p.language)]);
+  fill('#dl-lang', [...S.config.languages, ...q.map(p => p.language)]);
   fill('#dl-script', [...S.config.scripts, ...q.map(p => p.script), ...used.map(p => p.script)]);
 }
 // Enter in a language field jumps to its script field; Enter in a script field (or Esc) hands the keyboard back to the photo
 function fieldKey(ev, kind) {
   if (ev.key === 'Escape') { ev.target.blur(); return; }
   if (ev.key !== 'Enter') return;
-  ev.preventDefault(); ev.target.dispatchEvent(new Event('change'));
-  if (kind === 'lang') { const row = ev.target.closest('.pairrow'); const sc = row && row.querySelector('.pair-script'); if (sc) setTimeout(() => { const all = [...document.querySelectorAll('#right .pair-script')], i = [...document.querySelectorAll('#right .pair-lang')].indexOf(ev.target); (all[i] || sc).focus(); }, 0); }
+  ev.preventDefault();
+  const i = [...document.querySelectorAll('#right .pair-lang')].indexOf(ev.target);
+  ev.target.dispatchEvent(new Event('change'));
+  if (kind === 'lang') setTimeout(() => { const sc = document.querySelectorAll('#right .pair-script')[i]; if (sc) sc.focus(); }, 0);
   else setTimeout(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }, 0);
 }
 function renderPanel() {
-  trackSign(); updLangList();
+  updLangList();
   const r = $('#right'); r.replaceChildren();
   if (!curPath) { r.append(el('p', { class: 'muted' }, 'Open a folder to start.')); return; }
   if (statusPC(curPath) === 'excluded') { r.append(el('p', { class: 'muted' }, 'This photo is left out. Nothing from it is saved or exported.')); return; }
@@ -1826,7 +1862,6 @@ function renderPanel() {
   top.append(el('div', { class: 'row' },
     el('button', { class: 'btn', onclick: () => openLink(a.id) }, 'Link to existing sign…'),
     apps.length > 1 ? el('button', { class: 'btn', onclick: () => { detach(a.id); commit(); } }, 'Make it a separate sign') : null,
-    prevSign && S.signs[prevSign] && prevSign !== sid ? el('button', { class: 'btn', title: 'Copy languages and labels from the sign you selected before (C)', onclick: copyPrev }, `Copy from s${num(prevSign)}`, el('kbd', {}, 'C')) : null,
     el('button', { class: 'btn danger', onclick: () => { removeObj(a.id); SEL = []; commit(); } }, 'Delete box')));
   if (apps.length > 1) top.append(el('div', { class: 'alist' }, el('div', { class: 'small muted' }, 'On these photos:'), apps.map(x => el('div', { class: 'it' },
     el('a', { onclick: () => { showPhoto(idxOf(x.photo)).then(() => { SEL = [{ id: x.id }]; refresh(); }); } }, baseName(x.photo).trim()),
@@ -1837,14 +1872,23 @@ function renderPanel() {
     const rowOf = (p, i) => {
       const edited = () => { commit(true); const t = $('#ling-auto'); if (t) t.textContent = lingOf(sid) || '—'; };
       const pn = el('input', { type: 'checkbox', class: 'pair-pn', checked: !!p.proper_name, onchange: ev => { p.proper_name = ev.target.checked; edited(); } });
-      return el('div', { class: 'pairrow' },
-        el('input', { class: 'pair-lang', list: 'dl-lang', value: p.language, placeholder: 'language', onkeydown: ev => fieldKey(ev, 'lang'), onchange: ev => { p.language = ev.target.value.trim(); if (isIntl(p.language) && !p.proper_name) { p.proper_name = true; pn.checked = true; } edited(); } }),
+      const unk = p.language ? checkLang(p.language).unknown : [];
+      const warn = unk.length ? el('div', { class: 'langwarn' }, unk.flatMap(u => [
+        el('span', {}, `“${u.part}” is not in your language list.`),
+        u.suggest ? el('button', { class: 'btn ok', onclick: () => { p.language = p.language.split('-').map(x => (x.trim() === u.part ? u.suggest : x.trim())).join('-'); commit(); } }, `Use “${u.suggest}”`) : null,
+        el('button', { class: 'btn', title: 'Add it to the suggested languages (Settings → Languages · scripts)', onclick: () => { if (!S.config.languages.includes(u.part)) S.config.languages.push(u.part); configChanged(true); } }, `Keep “${u.part}” as a new language`)])) : null;
+      return [el('div', { class: 'pairrow' },
+        el('input', { class: 'pair-lang', list: 'dl-lang', value: p.language, placeholder: 'language', onkeydown: ev => fieldKey(ev, 'lang'), onchange: ev => {
+          const raw = ev.target.value.trim(), c = checkLang(raw);
+          p.language = c.fixed; if (c.fixed !== raw) { ev.target.value = c.fixed; toast(`Written as “${c.fixed}”, the spelling in your language list`); }
+          if (isIntl(p.language) && !p.proper_name) { p.proper_name = true; pn.checked = true; }
+          if (c.unknown.length) commit(); else edited(); } }),
         el('input', { class: 'pair-script', list: 'dl-script', value: p.script, placeholder: 'script', onkeydown: ev => fieldKey(ev, 'script'), onchange: ev => { p.script = ev.target.value.trim(); edited(); } }),
         el('button', { class: 'btn danger pair-rm', title: 'remove this language', onclick: () => { s.pairs.splice(i, 1); commit(); } }, '×'),
-        el('label', { class: 'pn', title: 'Tick if this is a name or a brand' }, pn, 'proper name'));
+        el('label', { class: 'pn', title: 'Tick if this is a name or a brand' }, pn, 'proper name')), warn];
     };
     r.append(el('div', { class: 'sec' }, el('div', { class: 'cap' }, 'Languages · scripts ', el('kbd', {}, 'L')),
-      el('div', {}, s.pairs.map(rowOf)),
+      el('div', {}, s.pairs.flatMap(rowOf)),
       el('button', { class: 'btn', id: 'pair-add', onclick: () => { s.pairs.push({ language: '', script: '', proper_name: false }); focusPair = true; commit(); } }, '+ language'),
       quick.length ? el('div', { class: 'chips', style: 'margin-top:6px' }, quick.map((p, i) => { const n = s.pairs.filter(x => samePair(x, p)).length;
         return el('button', { class: 'chip pair' + (n ? ' on' : ''), title: 'key ' + (i + 1) + ' adds another row with this pair',
@@ -2004,6 +2048,16 @@ function settingsPairs(body) {
   const nl = el('input', { placeholder: 'language', list: 'dl-lang' }), ns = el('input', { placeholder: 'script (optional)', list: 'dl-script' });
   body.append(el('div', { class: 'row' }, nl, ns, el('button', { class: 'btn ok', onclick: () => {
     if (!nl.value.trim()) return; cfg.pairs.push({ key: uniqueKey(slug(nl.value + '-' + ns.value), cfg.pairs.map(p => p.key)), language: nl.value.trim(), script: ns.value.trim() }); configChanged(); } }, '+ add button')));
+  // how linguality is counted
+  const lr = lingRule(), setLR = (k, v) => { cfg.linguality = { ...lr, [k]: v }; configChanged(true); };
+  body.append(el('hr', { style: 'border-color:var(--line);margin:14px 0' }),
+    el('b', {}, 'Counting linguality'),
+    el('p', { class: 'muted small' }, 'Linguality (monolingual, bilingual …) is counted from the languages of each sign. Here you decide what counts as a language. This changes the linguality of all signs, also the ones you already annotated, and the analysis (ll_project.py) counts the same way.'),
+    el('label', { class: 'tl' }, el('input', { type: 'checkbox', id: 'ling-und', checked: lr.und, onchange: ev => setLR('und', ev.target.checked) }), ' Count “Und” (undetermined) as a language'),
+    el('label', { class: 'tl' }, el('input', { type: 'checkbox', id: 'ling-intl', checked: lr.intl, onchange: ev => setLR('intl', ev.target.checked) }), ' Count “International” as a language'),
+    el('div', { class: 'small', style: 'margin-top:6px' }, 'A tag with two languages, such as “Kyrgyz-Russian”, counts as:'),
+    el('label', { class: 'tl' }, el('input', { type: 'radio', name: 'ling-blend', id: 'ling-split', checked: lr.blend !== 'one', onchange: () => setLR('blend', 'split') }), ' two languages (Kyrgyz and Russian)'),
+    el('label', { class: 'tl' }, el('input', { type: 'radio', name: 'ling-blend', id: 'ling-one', checked: lr.blend === 'one', onchange: () => setLR('blend', 'one') }), ' one language'));
 }
 function settingsGen(body) {
   body.append(el('label', {}, el('input', { type: 'checkbox', checked: S.config.actorsEnabled, onchange: ev => {
@@ -2095,7 +2149,7 @@ async function applyConfig(obj) {
     [{ label: 'Load', cls: 'primary', value: true, id: 'cfg-load-ok' }, { label: 'Cancel', value: false }]);
   if (!v) return;
   if (lost) await writeBackup('before-setup');
-  S.config = { actorsEnabled: !!c.actorsEnabled, taxonomies: clone(c.taxonomies), pairs: clone(c.pairs || []), languages: c.languages || [...starterOf(curStarter).languages], scripts: c.scripts || [...starterOf(curStarter).scripts] };
+  S.config = { actorsEnabled: !!c.actorsEnabled, taxonomies: clone(c.taxonomies), pairs: clone(c.pairs || []), languages: c.languages || [...starterOf(curStarter).languages], scripts: c.scripts || [...starterOf(curStarter).scripts], linguality: { ...LING_DEFAULT, ...(c.linguality || S.config.linguality || {}) } };
   S.team = team ? { ...teamSnapshot(S.config), locked: true } : null;
   configChanged(); toast(team ? `Team setup loaded: Config ID ${fmtId(id)}.` : `Setup loaded: Config ID ${fmtId(id)}.`);
 }
@@ -2134,6 +2188,7 @@ $('#b-settings').onclick = openSettings;
 
 // ───────────────────────── export / import ─────────────────────────
 const r2 = v => (v == null ? '' : Math.round(v * 1000) / 1000);
+const pairTxt = p => (p.language || '') + (p.script ? ` (${p.script})` : '');      // "Russian-Kyrgyz (Cyrillic)": a language may contain "-", so the script goes in brackets
 function buildBook() {
   const cfg = S.config, live = p => !(S.photos[p] || {}).excluded;
   const exif = p => (META[p] && META[p].exif) || {};
@@ -2151,7 +2206,7 @@ function buildBook() {
   sheets.push(['Signs', [['sign_id', 'annotator', 'actor_id', 'actor_name', 'primary_photo', 'lat', 'lon', 'n_photos', 'photos', 'pairs', 'languages', 'scripts', 'proper_names', 'linguality', ...taxCols(cfg.taxonomies)],
     ...sg.map(id => { const s = S.signs[id], pp = prim(id), e = exif(pp.photo), prs = s.pairs.filter(p => p.language || p.script), aps = appsOfSign(id);
       return ['s' + num(id), s.annotator || null, cfg.actorsEnabled && s.actorId ? 'a' + num(s.actorId) : '', cfg.actorsEnabled && s.actorId ? actorLabel(s.actorId) : '', pp.photo, e.lat, e.lon, aps.length, aps.map(x => x.photo).join('; '),
-        prs.map(p => p.language + (p.script ? '-' + p.script : '')).join('; '), [...new Set(prs.map(p => p.language).filter(Boolean))].join('; '), [...new Set(prs.map(p => p.script).filter(Boolean))].join('; '), prs.filter(p => p.proper_name).map(p => p.language + (p.script ? '-' + p.script : '')).join('; '), lingOf(id), ...taxVals(id, cfg.taxonomies)]; })]]);
+        prs.map(pairTxt).join('; '), [...new Set(prs.map(p => p.language).filter(Boolean))].join('; '), [...new Set(prs.map(p => p.script).filter(Boolean))].join('; '), prs.filter(p => p.proper_name).map(pairTxt).join('; '), lingOf(id), ...taxVals(id, cfg.taxonomies)]; })]]);
   const boxRow = (id, sid, an, p, b) => { const m = META[p] || {}, c = corners(b);
     return [id, sid, an || null, p, r2(b.cx), r2(b.cy), r2(b.w), r2(b.h), r2(b.angle), ...c.flat().map(r2), m.width ? r2(b.cx / m.width) : '', m.height ? r2(b.cy / m.height) : '']; };
   const bh = ['photo', 'cx_px', 'cy_px', 'w_px', 'h_px', 'angle_deg', 'x1', 'y1', 'x2', 'y2', 'x3', 'y3', 'x4', 'y4', 'cx_norm', 'cy_norm'];
@@ -2253,7 +2308,7 @@ $('#b-help').onclick = () => {
   const h = t => el('tr', {}, el('td', { colspan: 2, class: 'cap', style: 'padding-top:10px' }, t));
   d.replaceChildren(el('div', { class: 'dhead' }, el('b', { style: 'flex:1' }, 'Keyboard shortcuts'), el('button', { class: 'btn', onclick: () => d.close() }, 'Close')), el('div', { class: 'dbody', style: 'width:640px' }, el('table', { class: 'keys' },
     h('Photos'),
-    r('← / →', 'previous / next photo'), r('Enter', 'finish the photo and go to the next one (press again if a sign has no language yet)'),
+    r('← / →', 'previous / next photo in the list as it is shown (for example only “Not finished”)'), r('Enter', 'finish the photo and go to the next one (press again if a sign has no language yet)'),
     r('X', 'leave the photo out / bring it back (Ctrl+Z also works)'), r('N', 'next photo that is not finished'),
     r('E', 'next sign that still needs a language or a label'),
     h('Boxes'),
@@ -2263,7 +2318,6 @@ $('#b-help').onclick = () => {
     r('Delete', 'delete the selected boxes'), r('Z', 'zoom to the selected box (again = fit)'), r('H', 'hold to hide the boxes'),
     h('Labels'),
     r('1 – 9', 'add a language button to the selected sign(s)'), r('L', 'type a language (Enter: script, Enter again: back to the photo)'),
-    r('C', 'copy languages and labels from the previously selected sign'),
     h('View'),
     r('scroll / pinch', 'move the photo / zoom (Ctrl+scroll also zooms; with a mouse you can change this in Settings → Interface)'), r('Space+drag', 'move the photo'),
     r('F', 'fit the photo'), r('[ / ]', 'hide or show the photo list and the labels'), r('Ctrl+Z / Ctrl+Shift+Z', 'undo / redo'), r('?', 'this list'))));
@@ -2293,9 +2347,9 @@ function openAbout() {
         li('Press ', k('S'), ' and drag a box around a sign. Press ', k('B'), ' for a blur box over a face or a number plate. Click a box to select it. Drag an edge or a corner to change its size; the round handle turns it.'),
         li('Languages: the number keys ', k('1'), '–', k('9'), ' add the language buttons. ', k('L'), ' lets you type a language (Enter goes to the script, Enter again goes back to the photo). Tick “proper name” for names and brands. Linguality is counted for you.'),
         li('Labels: click them on the right. Long lists, such as Concept, have a search field. Type a few letters and press Enter to choose the first match. A closed list shows its chosen labels next to its name.'),
-        li(k('C'), ' copies the languages and labels of the sign you selected before. This helps with a row of similar shop signs. To label several signs at once, Shift-click their boxes.'),
+        li('To give several signs the same languages or labels, Shift-click their boxes and choose once.'),
         li('The same sign on another photo? Use ', b('Link to existing sign…'), '.'),
-        li('When a photo is finished, press ', k('Enter'), '. If a sign has no language yet, you get a warning; press Enter again to finish anyway. A photo with nothing to annotate: press ', k('X'), ' to leave it out (Ctrl+Z brings it back).'),
+        li('When a photo is finished, press ', k('Enter'), '. If a sign has no language yet, you get a warning; press Enter again to finish anyway. To change a finished photo, click ', b('Reopen'), ' above it. A photo with nothing to annotate: press ', k('X'), ' to leave it out (Ctrl+Z brings it back).'),
         li(k('N'), ' goes to the next photo that is not finished. ', k('E'), ' goes to the next sign that still needs a language or a label. All keys: the ', b('Keys'), ' button or ', k('?'), '.')),
       el('h4', {}, '5 · Saving and continuing'),
       el('ul', {},
