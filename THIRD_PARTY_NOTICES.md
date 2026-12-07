@@ -1,6 +1,6 @@
 # Third-party components
 
-Linguistic Landscape Annotator itself is © 2026 Enes Yılandiloğlu and licensed under the MIT licence (see `LICENSE`). The components below were made by others. They are not covered by that licence; each keeps its own licence. All of them are needed:
+Tabela itself is © 2026 Enes Yılandiloğlu and licensed under the MIT licence (see `LICENSE`). The components below were made by others. They are not covered by that licence; each keeps its own licence. All of them are needed:
 
 | Component | What it is used for | Version | Licence | Files | Licence text |
 |---|---|---|---|---|---|

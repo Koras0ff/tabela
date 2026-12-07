@@ -1,20 +1,22 @@
-# Linguistic Landscape Annotator
+# Tabela
 
-This is a tool for annotating **linguistic landscape** photos in your web browser. You can draw boxes around the signs in your photos, note their languages, scripts and categories (concept, discourse, directedness, form …), and mark faces, number plates and other sensitive information for blurring. You can also group signs by owner (actor) and save all data as an Excel or JSON file.
+*A linguistic landscape annotator in your browser*
+
+Tabela is a tool for annotating **linguistic landscape** photos in your web browser. You can draw boxes around the signs in your photos, note their languages, scripts and categories (concept, discourse, directedness, form …), and mark faces, number plates and other sensitive information for blurring. You can also group signs by owner (actor) and save all data as an Excel or JSON file.
 
 **Your photos stay on your computer.** Nothing is uploaded to an external server, so neither the owner of this repository nor anyone else can see them.
 
 I embedded the taxonomies and categories used in [Lingscape](https://lingscape.app/taxonomies.html) in this project. If you wish, you can add your own category for the annotation. You can also add or remove classes in the existing categories. The tool is quite flexible in this sense.
 
-### How this tool differs from Lingscape
+### How Tabela differs from Lingscape
 
 [Lingscape](https://lingscape.app/index.html) (University of Luxembourg) is a well-known tool in linguistic landscape research. It is a citizen science project built around a mobile app for Android and iOS. Participants photograph signs with their phones and upload them to a shared online map, where everyone can explore them. Lingscape is therefore designed for collecting data together with the public.
 
-This tool serves a different step of the work. It is not an app and it does not collect photos. It runs in the web browser and is meant for researchers who already have a collection of photos, for example from fieldwork. The photos stay on your own computer and nothing is uploaded or published. You can mark each sign with a box, blur faces in the photo, record languages and scripts in the sign, and label it with your own categories, alone or in a team. The results can be exported as Excel or JSON files for your own analysis. I think Lingscape has better support for teams. You can still use Lingscape for collecting and sharing photos with the public, and use this tool for detailed annotation of your dataset.
+Tabela serves a different step of the work. It is not an app and it does not collect photos. It runs in the web browser and is meant for researchers who already have a collection of photos, for example from fieldwork. The photos stay on your own computer and nothing is uploaded or published. You can mark each sign with a box, blur faces in the photo, record languages and scripts in the sign, and label it with your own categories, alone or in a team. The results can be exported as Excel or JSON files for your own analysis. I think Lingscape has better support for teams. You can still use Lingscape for collecting and sharing photos with the public, and use this tool for detailed annotation of your dataset.
 
 ## How to use it
 
-1. Open the tool: go to the [GitHub Pages address](https://Koras0ff.github.io/linguistic-landscape-annotator/), or download this repository and open `index.html` on your computer.
+1. Open the tool: go to the [GitHub Pages address](https://Koras0ff.github.io/tabela/), or download this repository and open `index.html` on your computer.
 2. Click **Open photo folder** and choose the folder with your photos. The photos can be in one folder or in sub-folders. The accepted image formats are JPG, PNG, WebP or HEIC (iPhone photos).
 3. For a new folder, choose a starting setup. Then start annotating.
 
@@ -50,7 +52,7 @@ The Config ID is my solution for working together on a static website like this 
 - If someone adds labels, Settings shows what is different. They can share their version as the new team setup (it gets a new Config ID), or go back to the team's labels.
 - **Settings → Combine projects** adds your colleagues' work to your project. Labels that someone added are then added for everyone. If two people changed the same label in different ways, the tool stops and shows it.
 
-A link can choose the starting setup for new projects, for example `https://Koras0ff.github.io/linguistic-landscape-annotator/?config=georgia`. The setups (Empty, Georgia, Helsinki, Bishkek) are in `tools/presets_src/presets.py`.
+A link can choose the starting setup for new projects, for example `https://Koras0ff.github.io/tabela/?config=georgia`. The setups (Empty, Georgia, Helsinki, Bishkek) are in `tools/presets_src/presets.py`.
 
 Currently, there are presets for Georgia, Helsinki and Bishkek. They mainly give each place its own language buttons and language list. For instance, the Georgia setup adds Georgian to the language list, while the Helsinki setup adds Finnish. If your data is not from one of these places, choosing Empty works just as well.
 
@@ -85,11 +87,9 @@ The Python scripts have a settings block at the top. Set the paths there and pre
 
 ## Licence and contact
 
-Linguistic Landscape Annotator © 2026 Enes Yılandiloğlu.
-
 The tool is released under the [MIT licence](LICENSE). Anyone may use, copy, change and share it, also in other projects, as long as the copyright line and the licence text stay with it.
 
-If you use the Linguistic Landscape Annotator in your research, please cite it, e.g.: *Yılandiloğlu, E. (2026). Linguistic Landscape Annotator. https://github.com/Koras0ff/linguistic-landscape-annotator*
+If you use Tabela in your research, please cite it, e.g.: *Yılandiloğlu, E. (2026). Tabela: A linguistic landscape annotator [Software]. https://github.com/Koras0ff/tabela*
 
 The parts made by others (Excel reading and writing, photo location, iPhone photos, fonts) keep their own licences. They are listed in `THIRD_PARTY_NOTICES.md`, with the full texts in `licenses/`.
 

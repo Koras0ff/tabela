@@ -1,5 +1,5 @@
 """
-test_web.py -- end-to-end test of the LL Annotator web page in a real Chromium
+test_web.py -- end-to-end test of the Tabela web page in a real Chromium
 
     pip install playwright pillow openpyxl
     playwright install chromium        (or set CHROME below to an installed Chrome)

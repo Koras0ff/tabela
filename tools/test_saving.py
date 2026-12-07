@@ -1,5 +1,5 @@
 """
-test_saving.py -- tests the saving / continuing safety features of the LL Annotator in a real Chromium
+test_saving.py -- tests the saving / continuing safety features of Tabela in a real Chromium
 
     pip install playwright pillow
     Run from VS Code (Run button). Uses the helpers of test_web.py; your own files are never touched.

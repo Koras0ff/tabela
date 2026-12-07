@@ -12,7 +12,7 @@ import re
 # ---------------- configuration ----------------
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.normpath(os.path.join(HERE, ".."))
-OUTPUT = os.path.join(HERE, "LL_Annotator_offline.html")
+OUTPUT = os.path.join(HERE, "Tabela_offline.html")
 STARTER = None       # e.g. "georgia" = new projects start with that setup preselected; None = ask like the web version
 # ------------------------------------------------
 

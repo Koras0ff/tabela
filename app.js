@@ -1,5 +1,5 @@
 'use strict';
-// LL Annotator · runs entirely in the browser; photos are read from the folder you open and never uploaded.
+// Tabela (linguistic landscape annotator) · runs entirely in the browser; photos are read from the folder you open and never uploaded.
 const P = window.LL_PRESETS;
 P.projectFile = 'll_project.json';
 // libraries that are only needed sometimes are loaded on first use (the offline build has them inline already)
@@ -484,7 +484,7 @@ async function startSession(fileText, mtime) {
   else if (fp && !fp.projectId && FSX.mode === 'fs' && !readOnly) markDirty();      // a file from an older version: save it once in the current format (contents unchanged)
   if (S.upgraded) { delete S.upgraded; markDirty(); toast('The Concept list now has sub-concepts.'); }
   $('#proj').textContent = FSX.name; $('#proj').title = FSX.mode === 'fs' ? 'Saving into this folder' : 'This browser cannot save into the folder; your work is kept in the browser';
-  document.title = FSX.name + ' · LL Annotator';
+  document.title = FSX.name + ' · Tabela';
   showSaveStatus(); window.LL.ready = true;
   const notes = [];
   if (FSX.twins.length) notes.push(`${FSX.twins.length} iPhone photo${FSX.twins.length > 1 ? 's are' : ' is'} not shown because a JPG copy with the same name is there.`);
@@ -2325,9 +2325,9 @@ $('#b-help').onclick = () => {
 };
 function openAbout() {
   const d = $('#dlg-about'), fs = canWriteFolders, k = x => el('kbd', {}, x), b = x => el('b', {}, x), li = (...x) => el('li', {}, ...x);
-  d.replaceChildren(el('div', { class: 'dhead' }, el('b', { style: 'flex:1;font-size:15px' }, 'How to use LL Annotator'), el('button', { class: 'btn', onclick: () => d.close() }, 'Close')),
+  d.replaceChildren(el('div', { class: 'dhead' }, el('b', { style: 'flex:1;font-size:15px' }, 'How to use Tabela'), el('button', { class: 'btn', onclick: () => d.close() }, 'Close')),
     el('div', { class: 'dbody' },
-      el('p', { class: 'muted' }, 'LL Annotator works in your web browser. Your photos stay on your computer. Nothing is uploaded.'),
+      el('p', { class: 'muted' }, 'Tabela works in your web browser. Your photos stay on your computer. Nothing is uploaded.'),
       el('h4', { style: 'margin-top:4px' }, '1 · Which browser?'),
       el('ul', {},
         li(b('Chrome, Edge, Opera or Brave'), ' on a computer work best. They save your work in the photo folder by themselves.'),
@@ -2372,7 +2372,7 @@ function openAbout() {
         li(b('Settings → Combine projects'), ' adds your colleagues’ work to your project. Choose their ll_project.json files. Labels that someone added are added for everyone. If two people changed the same label in different ways, the tool stops and shows it. Photos that two people annotated are listed, and the first file’s work is kept.'),
         li(b('Export JSON'), ' and ', b('Export XLSX'), ' (Excel) give you all the data: photos with their location, signs, languages, boxes, actors and labels. ', b('Import'), ' opens such a file again; your current project is saved as a backup first.')),
       el('h4', {}, 'Credits'),
-      el('p', {}, 'LL Annotator © 2026 Enes Yılandiloğlu, University of Helsinki. Contact: ', el('a', { href: 'mailto:enes.yilandiloglu@helsinki.fi' }, 'enes.yilandiloglu@helsinki.fi'), '.'),
+      el('p', {}, 'Tabela © 2026 Enes Yılandiloğlu, University of Helsinki. Contact: ', el('a', { href: 'mailto:enes.yilandiloglu@helsinki.fi' }, 'enes.yilandiloglu@helsinki.fi'), '.'),
       el('p', { class: 'muted' }, 'Free to use, share and change under the ', el('a', { href: 'https://opensource.org/license/mit', target: '_blank', rel: 'noopener' }, 'MIT licence'), '. Copies must keep the copyright line and the licence text. The parts made by others keep their own licences; see THIRD_PARTY_NOTICES.md.')));
   d.showModal();
 }
