@@ -1,0 +1,1062 @@
+{
+ "source": "metadata_vol5.json",
+ "concepts": [
+  {
+   "label": "retail",
+   "count": 96,
+   "subs": [
+    {
+     "label": "market",
+     "count": 23
+    },
+    {
+     "label": "retailer",
+     "count": 15
+    },
+    {
+     "label": "store",
+     "count": 15
+    },
+    {
+     "label": "shop",
+     "count": 11
+    },
+    {
+     "label": "clothing store",
+     "count": 9
+    },
+    {
+     "label": "flower shop",
+     "count": 6
+    },
+    {
+     "label": "shoe store",
+     "count": 6
+    },
+    {
+     "label": "alcohol",
+     "count": 3
+    },
+    {
+     "label": "grocery store",
+     "count": 3
+    },
+    {
+     "label": "mobile accessories",
+     "count": 3
+    },
+    {
+     "label": "baloon",
+     "count": 2
+    },
+    {
+     "label": "optics store",
+     "count": 2
+    },
+    {
+     "label": "furniture shop",
+     "count": 2
+    },
+    {
+     "label": "electronics",
+     "count": 2
+    },
+    {
+     "label": "butcher shop",
+     "count": 2
+    },
+    {
+     "label": "construction store",
+     "count": 2
+    },
+    {
+     "label": "home textiles",
+     "count": 1
+    },
+    {
+     "label": "culinary store",
+     "count": 1
+    },
+    {
+     "label": "vape shop",
+     "count": 1
+    },
+    {
+     "label": "gun store",
+     "count": 1
+    },
+    {
+     "label": "cleaning",
+     "count": 1
+    },
+    {
+     "label": "meat",
+     "count": 1
+    },
+    {
+     "label": "newspaper",
+     "count": 1
+    },
+    {
+     "label": "repairment",
+     "count": 1
+    },
+    {
+     "label": "party supplies",
+     "count": 1
+    },
+    {
+     "label": "children's store",
+     "count": 1
+    },
+    {
+     "label": "cleaning supplies",
+     "count": 1
+    },
+    {
+     "label": "book store",
+     "count": 1
+    },
+    {
+     "label": "tableware",
+     "count": 1
+    },
+    {
+     "label": "appliances",
+     "count": 1
+    },
+    {
+     "label": "porcelain stoneware/tile cutting services",
+     "count": 1
+    },
+    {
+     "label": "hookah",
+     "count": 1
+    },
+    {
+     "label": "baby store",
+     "count": 1
+    },
+    {
+     "label": "furniture",
+     "count": 1
+    },
+    {
+     "label": "woodwork",
+     "count": 1
+    },
+    {
+     "label": "textile",
+     "count": 1
+    },
+    {
+     "label": "construction",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "unknown",
+   "count": 88,
+   "subs": [
+    {
+     "label": "instruction",
+     "count": 9
+    },
+    {
+     "label": "official",
+     "count": 7
+    },
+    {
+     "label": "open",
+     "count": 5
+    },
+    {
+     "label": "real estate",
+     "count": 5
+    },
+    {
+     "label": "no smoking",
+     "count": 4
+    },
+    {
+     "label": "warning",
+     "count": 4
+    },
+    {
+     "label": "no garbage",
+     "count": 4
+    },
+    {
+     "label": "surveillance",
+     "count": 3
+    },
+    {
+     "label": "timetable",
+     "count": 3
+    },
+    {
+     "label": "air conditioner",
+     "count": 3
+    },
+    {
+     "label": "price",
+     "count": 3
+    },
+    {
+     "label": "working time table",
+     "count": 3
+    },
+    {
+     "label": "explanation",
+     "count": 3
+    },
+    {
+     "label": "electrician services",
+     "count": 2
+    },
+    {
+     "label": "garbage bin",
+     "count": 2
+    },
+    {
+     "label": "hotel",
+     "count": 2
+    },
+    {
+     "label": "relocation",
+     "count": 2
+    },
+    {
+     "label": "construction passport banner",
+     "count": 2
+    },
+    {
+     "label": "carpet washing",
+     "count": 1
+    },
+    {
+     "label": "window repairment",
+     "count": 1
+    },
+    {
+     "label": "computer services",
+     "count": 1
+    },
+    {
+     "label": "fire safety",
+     "count": 1
+    },
+    {
+     "label": "discount",
+     "count": 1
+    },
+    {
+     "label": "for rent",
+     "count": 1
+    },
+    {
+     "label": "toilet",
+     "count": 1
+    },
+    {
+     "label": "lost sign",
+     "count": 1
+    },
+    {
+     "label": "personal",
+     "count": 1
+    },
+    {
+     "label": "election",
+     "count": 1
+    },
+    {
+     "label": "official announcement",
+     "count": 1
+    },
+    {
+     "label": "video surveillance",
+     "count": 1
+    },
+    {
+     "label": "no trash",
+     "count": 1
+    },
+    {
+     "label": "neighborhood entry sign",
+     "count": 1
+    },
+    {
+     "label": "construction site",
+     "count": 1
+    },
+    {
+     "label": "entrance",
+     "count": 1
+    },
+    {
+     "label": "sticker",
+     "count": 1
+    },
+    {
+     "label": "technology",
+     "count": 1
+    },
+    {
+     "label": "welcome",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "advertisement",
+   "count": 83,
+   "subs": [
+    {
+     "label": "real estate",
+     "count": 26
+    },
+    {
+     "label": "personal",
+     "count": 20
+    },
+    {
+     "label": "job",
+     "count": 10
+    },
+    {
+     "label": "kindergarten",
+     "count": 2
+    },
+    {
+     "label": "retailer",
+     "count": 1
+    },
+    {
+     "label": "clothing store",
+     "count": 1
+    },
+    {
+     "label": "Korean cosmetics",
+     "count": 1
+    },
+    {
+     "label": "halal products",
+     "count": 1
+    },
+    {
+     "label": "scrap trading",
+     "count": 1
+    },
+    {
+     "label": "medical center",
+     "count": 1
+    },
+    {
+     "label": "medical",
+     "count": 1
+    },
+    {
+     "label": "discount",
+     "count": 1
+    },
+    {
+     "label": "daycare",
+     "count": 1
+    },
+    {
+     "label": "education",
+     "count": 1
+    },
+    {
+     "label": "furniture",
+     "count": 1
+    },
+    {
+     "label": "wall inscription",
+     "count": 1
+    },
+    {
+     "label": "communication",
+     "count": 1
+    },
+    {
+     "label": "sports",
+     "count": 1
+    },
+    {
+     "label": "for rent",
+     "count": 1
+    },
+    {
+     "label": "marble",
+     "count": 1
+    },
+    {
+     "label": "construction",
+     "count": 1
+    },
+    {
+     "label": "radiator",
+     "count": 1
+    },
+    {
+     "label": "alternative medicine",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "eatery",
+   "count": 72,
+   "subs": [
+    {
+     "label": "restaurant",
+     "count": 42
+    },
+    {
+     "label": "cafe",
+     "count": 22
+    },
+    {
+     "label": "menu",
+     "count": 3
+    },
+    {
+     "label": "fast-food",
+     "count": 3
+    },
+    {
+     "label": "in petrol station",
+     "count": 2
+    },
+    {
+     "label": "beerhouse",
+     "count": 2
+    },
+    {
+     "label": "sushi",
+     "count": 2
+    },
+    {
+     "label": "pub",
+     "count": 2
+    },
+    {
+     "label": "hookah lounge",
+     "count": 1
+    },
+    {
+     "label": "dungan",
+     "count": 1
+    },
+    {
+     "label": "bakery",
+     "count": 1
+    },
+    {
+     "label": "bar",
+     "count": 1
+    },
+    {
+     "label": "fast food",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "services",
+   "count": 44,
+   "subs": [
+    {
+     "label": "company",
+     "count": 6
+    },
+    {
+     "label": "transportation",
+     "count": 5
+    },
+    {
+     "label": "technology",
+     "count": 5
+    },
+    {
+     "label": "travel agency",
+     "count": 3
+    },
+    {
+     "label": "notary",
+     "count": 2
+    },
+    {
+     "label": "tailor",
+     "count": 2
+    },
+    {
+     "label": "digital services",
+     "count": 2
+    },
+    {
+     "label": "business",
+     "count": 2
+    },
+    {
+     "label": "repair service",
+     "count": 2
+    },
+    {
+     "label": "employment services",
+     "count": 1
+    },
+    {
+     "label": "visa assistance",
+     "count": 1
+    },
+    {
+     "label": "delivery service",
+     "count": 1
+    },
+    {
+     "label": "pyrotechnics",
+     "count": 1
+    },
+    {
+     "label": "clothing restoration",
+     "count": 1
+    },
+    {
+     "label": "business center",
+     "count": 1
+    },
+    {
+     "label": "computer",
+     "count": 1
+    },
+    {
+     "label": "technical identifier",
+     "count": 1
+    },
+    {
+     "label": "printing",
+     "count": 1
+    },
+    {
+     "label": "plumber",
+     "count": 1
+    },
+    {
+     "label": "carpenter",
+     "count": 1
+    },
+    {
+     "label": "printing house",
+     "count": 1
+    },
+    {
+     "label": "automobile gallery",
+     "count": 1
+    },
+    {
+     "label": "technical",
+     "count": 1
+    },
+    {
+     "label": "shipping",
+     "count": 1
+    },
+    {
+     "label": "ceiling business",
+     "count": 1
+    },
+    {
+     "label": "electronics service",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "automotive",
+   "count": 42,
+   "subs": [
+    {
+     "label": "car service",
+     "count": 25
+    },
+    {
+     "label": "car wash",
+     "count": 6
+    },
+    {
+     "label": "motor oil",
+     "count": 4
+    },
+    {
+     "label": "car showroom",
+     "count": 3
+    },
+    {
+     "label": "car dealer",
+     "count": 3
+    },
+    {
+     "label": "auto auction",
+     "count": 1
+    },
+    {
+     "label": "detailing studio",
+     "count": 1
+    },
+    {
+     "label": "service",
+     "count": 1
+    },
+    {
+     "label": "spare parts",
+     "count": 1
+    },
+    {
+     "label": "tire repair",
+     "count": 1
+    },
+    {
+     "label": "gas stop",
+     "count": 1
+    },
+    {
+     "label": "price list",
+     "count": 1
+    },
+    {
+     "label": "petrol station",
+     "count": 1
+    },
+    {
+     "label": "LPG installation on cars",
+     "count": 1
+    },
+    {
+     "label": "oil-change station",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "traffic signs",
+   "count": 41,
+   "subs": [
+    {
+     "label": "no parking",
+     "count": 22
+    },
+    {
+     "label": "direction",
+     "count": 8
+    },
+    {
+     "label": "parking",
+     "count": 3
+    },
+    {
+     "label": "stop",
+     "count": 2
+    },
+    {
+     "label": "traffic",
+     "count": 2
+    },
+    {
+     "label": "traffic signage",
+     "count": 1
+    },
+    {
+     "label": "instruction",
+     "count": 1
+    },
+    {
+     "label": "dead end",
+     "count": 1
+    },
+    {
+     "label": "no pass",
+     "count": 1
+    },
+    {
+     "label": "surveillance",
+     "count": 1
+    },
+    {
+     "label": "prohibition of entry",
+     "count": 1
+    },
+    {
+     "label": "notary",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "finance",
+   "count": 27,
+   "subs": [
+    {
+     "label": "bank",
+     "count": 14
+    },
+    {
+     "label": "atm",
+     "count": 4
+    },
+    {
+     "label": "exchange office",
+     "count": 3
+    },
+    {
+     "label": "pawnshop",
+     "count": 2
+    },
+    {
+     "label": "money transfer",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "healthcare",
+   "count": 25,
+   "subs": [
+    {
+     "label": "medical center",
+     "count": 14
+    },
+    {
+     "label": "pharmacy",
+     "count": 6
+    },
+    {
+     "label": "dental",
+     "count": 4
+    },
+    {
+     "label": "clinic",
+     "count": 2
+    },
+    {
+     "label": "hospital - mental health",
+     "count": 1
+    },
+    {
+     "label": "laboratory",
+     "count": 1
+    },
+    {
+     "label": "eye clinic",
+     "count": 1
+    },
+    {
+     "label": "optician",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "entertainment",
+   "count": 23,
+   "subs": [
+    {
+     "label": "sports",
+     "count": 7
+    },
+    {
+     "label": "wedding hall",
+     "count": 4
+    },
+    {
+     "label": "park",
+     "count": 2
+    },
+    {
+     "label": "cinema",
+     "count": 2
+    },
+    {
+     "label": "karate training",
+     "count": 1
+    },
+    {
+     "label": "karaoke",
+     "count": 1
+    },
+    {
+     "label": "billiard",
+     "count": 1
+    },
+    {
+     "label": "gaming center",
+     "count": 1
+    },
+    {
+     "label": "music",
+     "count": 1
+    },
+    {
+     "label": "playstation cafe",
+     "count": 1
+    },
+    {
+     "label": "billiards",
+     "count": 1
+    },
+    {
+     "label": "club",
+     "count": 1
+    },
+    {
+     "label": "billiard club",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "beauty",
+   "count": 23,
+   "subs": [
+    {
+     "label": "beauty salon",
+     "count": 14
+    },
+    {
+     "label": "barbershop",
+     "count": 7
+    },
+    {
+     "label": "bridal salon",
+     "count": 1
+    },
+    {
+     "label": "skincare",
+     "count": 1
+    },
+    {
+     "label": "beauty saloon",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "street signage",
+   "count": 19,
+   "subs": [
+    {
+     "label": "street",
+     "count": 18
+    },
+    {
+     "label": "street sign",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "education",
+   "count": 16,
+   "subs": [
+    {
+     "label": "school",
+     "count": 9
+    },
+    {
+     "label": "language",
+     "count": 5
+    },
+    {
+     "label": "university",
+     "count": 3
+    },
+    {
+     "label": "kindergarten",
+     "count": 2
+    },
+    {
+     "label": "daycare",
+     "count": 1
+    },
+    {
+     "label": "driving school",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "hotel",
+   "count": 11,
+   "subs": []
+  },
+  {
+   "label": "civic",
+   "count": 10,
+   "subs": [
+    {
+     "label": "official building",
+     "count": 8
+    },
+    {
+     "label": "charity",
+     "count": 1
+    },
+    {
+     "label": "state energy infrastructure office",
+     "count": 1
+    },
+    {
+     "label": "university",
+     "count": 1
+    },
+    {
+     "label": "municipality sign",
+     "count": 1
+    },
+    {
+     "label": "garbage bin",
+     "count": 1
+    },
+    {
+     "label": "Kyrgyz State Circus",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "religious",
+   "count": 10,
+   "subs": [
+    {
+     "label": "mosque",
+     "count": 2
+    },
+    {
+     "label": "toilet",
+     "count": 2
+    },
+    {
+     "label": "warning",
+     "count": 1
+    },
+    {
+     "label": "explanation",
+     "count": 1
+    },
+    {
+     "label": "direction",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "wall inscription",
+   "count": 7,
+   "subs": []
+  },
+  {
+   "label": "monument",
+   "count": 7,
+   "subs": [
+    {
+     "label": "memorial",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "construction",
+   "count": 6,
+   "subs": [
+    {
+     "label": "construction company",
+     "count": 3
+    },
+    {
+     "label": "agricultural machinery",
+     "count": 1
+    },
+    {
+     "label": "crane",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "real estate",
+   "count": 5,
+   "subs": [
+    {
+     "label": "apartment for sale",
+     "count": 2
+    },
+    {
+     "label": "real estate agency",
+     "count": 2
+    },
+    {
+     "label": "for students",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "postal",
+   "count": 3,
+   "subs": [
+    {
+     "label": "post office",
+     "count": 2
+    },
+    {
+     "label": "working time table",
+     "count": 1
+    },
+    {
+     "label": "post box",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "political",
+   "count": 2,
+   "subs": [
+    {
+     "label": "political banner",
+     "count": 1
+    },
+    {
+     "label": "election",
+     "count": 1
+    },
+    {
+     "label": "social democrat",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "store",
+   "count": 2,
+   "subs": [
+    {
+     "label": "flower",
+     "count": 2
+    },
+    {
+     "label": "baloon",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "label": "pharmacy",
+   "count": 1,
+   "subs": []
+  }
+ ]
+}

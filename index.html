@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LL Annotator</title>
+<meta name="author" content="Enes Yılandiloğlu">
+<meta name="license" content="MIT">
+<meta name="description" content="Annotate linguistic landscape photos in your browser. Your photos stay on your computer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='10' fill='none' stroke='%239b4a24' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="top">
+  <span class="mark">LL<span>·</span>Annotator</span>
+  <button class="btn" id="b-open" title="Open another photo folder">Open</button>
+  <button class="btn" id="b-savefile" title="Download your work as ll_project.json and put it into your photo folder" hidden>Save project file</button>
+  <button class="btn" id="b-import" title="Open a file exported from this tool (.json or .xlsx)">Import</button>
+  <button class="btn" id="b-json" title="Save all data as a JSON file">Export JSON</button>
+  <button class="btn" id="b-xlsx" title="Save all data as an Excel file">Export XLSX</button>
+  <button class="btn" id="b-settings" title="Labels, languages, actors, backups, team setup">Settings</button>
+  <span class="sep"></span>
+  <button class="btn on" id="t-select" title="Select and change boxes (V)">Select<kbd>V</kbd></button>
+  <button class="btn" id="t-sign" title="Draw a sign box (S; Shift+S keeps the tool on)">Sign<kbd>S</kbd></button>
+  <button class="btn blur" id="t-blur" title="Draw a blur box (B; Shift+B keeps the tool on)">Blur<kbd>B</kbd></button>
+  <span class="sep"></span>
+  <button class="btn ic" id="b-undo" title="Undo (Ctrl+Z)">↶</button>
+  <button class="btn ic" id="b-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+  <button class="btn ic" id="b-left" title="Show or hide the photo list ( [ )">◧</button>
+  <button class="btn ic" id="b-right" title="Show or hide the labels ( ] )">◨</button>
+  <button class="btn" id="b-about" title="How to use this tool">Guide</button>
+  <button class="btn" id="b-help" title="Keyboard shortcuts (?)">Keys</button>
+  <span class="grow"></span>
+  <span id="proj"></span>
+  <span id="bgtask"></span>
+  <div id="prog"><span id="progtxt"></span><div id="progbar"><div id="progfill"></div></div></div>
+  <span id="saved"></span>
+</div>
+<div id="savebar" hidden></div>
+<div id="main">
+  <aside id="left">
+    <div id="filters"></div>
+    <input id="psearch" placeholder="Search photos…">
+    <div id="plist"></div>
+    <canvas id="minimap" title="Photo positions (click a dot to open that photo)"></canvas>
+  </aside>
+  <section id="center">
+    <div id="photobar"></div>
+    <div id="viewport"><div id="stage"><img id="img" alt=""><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div id="exmsg">Excluded from the dataset</div><div id="vploading">Loading photo…</div><div id="hint"></div><div id="toast"></div></div>
+  </section>
+  <aside id="right"></aside>
+</div>
+
+<div id="landing"><div class="card">
+  <div class="kicker">Linguistic landscape</div>
+  <h1>LL Annotator</h1>
+  <p>Draw boxes around the signs in your photos and note their languages, scripts and categories. The photos can be in one folder or in sub-folders (JPG, PNG, WebP or iPhone photos).</p>
+  <div>
+    <button class="btn primary" id="l-open">Open photo folder</button>
+    <button class="btn" id="l-reopen" style="display:none"></button>
+    <button class="btn" id="l-about">How does it work?</button>
+  </div>
+  <p class="small" id="l-note"></p>
+  <p class="privacy">Your photos stay on your computer. Nothing is uploaded. Your work is saved in the photo folder, in a file called <code>ll_project.json</code>.</p>
+  <p class="small credit">© 2026 Enes Yılandiloğlu · <a href="mailto:enes.yilandiloglu@helsinki.fi">enes.yilandiloglu@helsinki.fi</a> · <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT licence</a></p>
+</div></div>
+
+<input type="file" id="f-import" accept=".json,.xlsx" hidden>
+<input type="file" id="f-cfg" accept=".json" hidden>
+<input type="file" id="f-dir" webkitdirectory multiple hidden>
+<input type="file" id="f-combine" accept=".json" multiple hidden>
+<datalist id="dl-lang"></datalist><datalist id="dl-script"></datalist>
+<dialog id="dlg-settings"></dialog>
+<dialog id="dlg-link"></dialog>
+<dialog id="dlg-dirs"></dialog>
+<dialog id="dlg-help"></dialog>
+<dialog id="dlg-about"></dialog>
+<dialog id="dlg-name"></dialog>
+<dialog id="dlg-starter"></dialog>
+<dialog id="dlg-ask"></dialog>
+
+<script src="presets.js"></script>
+<script src="vendor/exifr.lite.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
