@@ -442,7 +442,7 @@ async function startSession(fileText, mtime) {
     catch (e) {           // a damaged project file: offer the newest backup instead of starting from nothing
       const bks = await listBackups();
       if (bks.length) {
-        const v = await ask('The project file is damaged', el('p', {}, `The file ${P.projectFile} in “${FSX.name}” is damaged and cannot be opened. The newest backup is from ${fmtWhen(bks[0].when)} (${bks[0].signs} signs, ${bks[0].done} photos done).`),
+        const v = await ask('The project file is damaged', el('p', {}, `The file ${P.projectFile} in “${FSX.name}” is damaged and cannot be opened. The newest backup is from ${fmtWhen(bks[0].when)} (${bks[0].signs} signs, ${bks[0].done} photos finished).`),
           [{ label: 'Continue from the newest backup', cls: 'primary', value: 'bk', id: 'damaged-bk' }, { label: 'Cancel', value: null }]);
         if (v !== 'bk') return abortOpen();
         try { fp = await readBackup(bks[0]); fromBackup = true; } catch (e2) { }
@@ -703,7 +703,7 @@ async function chooseVersion(title, intro, A, B) {
   const fa = facts(A.o), fb = facts(B.o);
   const rec = fa.signs !== fb.signs ? (fa.signs > fb.signs ? 'a' : 'b') : fa.done !== fb.done ? (fa.done > fb.done ? 'a' : 'b') : ((A.o.savedAt || '') >= (B.o.savedAt || '') ? 'a' : 'b');
   const card = (k, X, f) => el('div', { class: 'vcard' + (rec === k ? ' rec' : '') }, el('div', { class: 'cap' }, X.label + (rec === k ? ' · more work' : '')),
-    el('div', { class: 'vbig' }, `${f.signs} sign${f.signs === 1 ? '' : 's'}`), el('div', { class: 'small muted' }, `${f.done} photo${f.done === 1 ? '' : 's'} done · saved ${fmtWhen(f.when)}`));
+    el('div', { class: 'vbig' }, `${f.signs} sign${f.signs === 1 ? '' : 's'}`), el('div', { class: 'small muted' }, `${f.done} photo${f.done === 1 ? '' : 's'} finished · saved ${fmtWhen(f.when)}`));
   const v = await ask(title, el('div', {}, el('p', {}, intro), el('div', { class: 'vcards' }, card('a', A, fa), card('b', B, fb)),
     el('p', { class: 'small muted' }, 'The other version is kept as a backup (Settings → Backups).')),
     [{ label: `Use: ${A.label}`, cls: rec === 'a' ? 'primary' : '', value: 'a', id: 'ver-a' }, { label: `Use: ${B.label}`, cls: rec === 'b' ? 'primary' : '', value: 'b', id: 'ver-b' }], 580);
@@ -787,8 +787,8 @@ async function initBackups() {
 async function restoreBackup(b) {
   let o; try { o = await readBackup(b); } catch (e) { alert('This backup could not be read: ' + e.message); return; }
   const now = facts(serialize(false));
-  const v = await ask('Restore this backup?', el('div', {}, el('p', {}, el('b', {}, `${fmtWhen(b.when)} · ${b.signs} signs · ${b.done} photos done`), ` (${BK_WORDS[b.reason] || b.reason})`),
-    el('p', {}, `Your current work (${now.signs} signs, ${now.done} photos done) is saved as a backup first.`)),
+  const v = await ask('Restore this backup?', el('div', {}, el('p', {}, el('b', {}, `${fmtWhen(b.when)} · ${b.signs} signs · ${b.done} photos finished`), ` (${BK_WORDS[b.reason] || b.reason})`),
+    el('p', {}, `Your current work (${now.signs} signs, ${now.done} photos finished) is saved as a backup first.`)),
     [{ label: 'Restore', cls: 'primary', value: true, id: 'restore-ok' }, { label: 'Cancel', value: false }]);
   if (!v) return;
   await writeBackup('before-restore');
@@ -801,7 +801,7 @@ async function settingsBackups(body) {
     el('div', { class: 'row' }, el('button', { class: 'btn', id: 'bk-now', onclick: async () => { await writeBackup('manual'); renderSettings(); toast('Backup made.'); } }, 'Make a backup now')));
   const list = el('div', { id: 'bk-list' }, el('p', { class: 'muted' }, 'Loading…')); body.append(list);
   const items = FSX.mode ? await listBackups() : [];
-  list.replaceChildren(...(items.length ? [el('table', { class: 'vals' }, el('tr', {}, el('th', {}, 'When'), el('th', {}, 'Kind'), el('th', {}, 'Signs'), el('th', {}, 'Photos done'), el('th', {})),
+  list.replaceChildren(...(items.length ? [el('table', { class: 'vals' }, el('tr', {}, el('th', {}, 'When'), el('th', {}, 'Kind'), el('th', {}, 'Signs'), el('th', {}, 'Photos finished'), el('th', {})),
     items.map(b => el('tr', {}, el('td', {}, fmtWhen(b.when)), el('td', { class: 'muted' }, BK_WORDS[b.reason] || b.reason), el('td', {}, String(b.signs)), el('td', {}, String(b.done)),
       el('td', {}, el('button', { class: 'btn', 'data-restore': b.name, onclick: () => restoreBackup(b) }, 'Restore'), ' ',
         el('button', { class: 'btn', onclick: async () => download(b.name, JSON.stringify(await readBackup(b), null, 1), 'application/json') }, 'Download')))))]
@@ -848,7 +848,7 @@ async function askSubProject(subs) {
   }
   const v = await ask('There is a project in a folder inside this one', el('div', {},
     el('p', {}, `“${FSX.name}” has no project of its own, but ${subs.length === 1 ? 'one of its folders has one' : 'some of its folders have one'}:`),
-    el('ul', {}, rows.map(({ s, f }) => el('li', {}, el('b', {}, s.path), f ? ` · ${f.signs} signs, ${f.done} photos done, saved ${fmtWhen(f.when)}` : ''))),
+    el('ul', {}, rows.map(({ s, f }) => el('li', {}, el('b', {}, s.path), f ? ` · ${f.signs} signs, ${f.done} photos finished, saved ${fmtWhen(f.when)}` : ''))),
     el('p', {}, 'To continue that work, open that folder.')),
     [...rows.map(({ s }, i) => ({ label: `Open “${s.path.split('/').pop()}”`, cls: i ? '' : 'primary', value: i, id: 'sub-open-' + i })), { label: 'Start a new project here anyway', value: 'new', id: 'sub-new' }], 580);
   return v === null ? 'cancel' : v === 'new' ? 'new' : rows[v].s;
@@ -1229,7 +1229,7 @@ async function showPhoto(i) {
     ok = await new Promise(res => { img.onload = () => res(img.naturalWidth > 0); img.onerror = () => res(false); img.src = url; if (img.complete && img.naturalWidth) res(true); });
   } catch (e) { ok = false; }
   if (tok !== showTok) return;
-  if (!ok) { setLoading(false, true, heic ? 'This HEIC photo could not be converted. Use ← → to continue, or convert it to JPG (see the guide).' : null); refresh(); return; }
+  if (!ok) { setLoading(false, true, heic ? 'This HEIC photo could not be converted. Use ← → to continue, or convert it to JPG first.' : null); refresh(); return; }
   const img = $('#img');
   natW = img.naturalWidth; natH = img.naturalHeight;
   $('#stage').style.width = natW + 'px'; $('#stage').style.height = natH + 'px';
@@ -1508,7 +1508,7 @@ function lingOf(sid) {     // the project's rule (lingRule): count Und? count In
 
 // ───────────────────────── per-photo counts (computed once per refresh) ─────────────────────────
 let PC = new Map();
-const GLYPH = { todo: '○', progress: '◐', done: '✓', excluded: '⊘' }, STATUS_TXT = { todo: 'to do', progress: 'in progress', done: 'done', excluded: 'excluded' };
+const GLYPH = { todo: '○', progress: '◐', done: '✓', excluded: '⊘' }, STATUS_TXT = { todo: 'to do', progress: 'in progress', done: 'finished', excluded: 'left out' };
 function computeCounts() {
   const pc = new Map(), memo = new Map();
   for (const a of S.appearances) {
@@ -1544,7 +1544,7 @@ function toggleDone() {
   const open = i => ['todo', 'progress'].includes(statusPC(FILES[i].path));
   let nx = FILES.findIndex((F, i) => i > cur && open(i) && inList(i));
   if (nx < 0) nx = FILES.findIndex((F, i) => i > cur && open(i));
-  if (nx >= 0) showPhoto(nx); else toast('Done. There are no open photos after this one. N starts again from the beginning.');
+  if (nx >= 0) showPhoto(nx); else toast('Photo finished. There are no unfinished photos after this one. N starts again from the beginning.');
 }
 function reopenPhoto() { if (curPath && (S.photos[curPath] || {}).done) { delete S.photos[curPath].done; commit(); toast('Photo reopened'); } }
 function toggleExclude() {
@@ -1561,7 +1561,7 @@ const doExclude = toggleExclude;
 function nextOpen() {            // next photo that is "to do" or "in progress", wrapping around
   for (let d = 1; d <= FILES.length; d++) { const i = (cur + d) % FILES.length; if (['todo', 'progress'].includes(statusPC(FILES[i].path)) && (filter === 'all' || inList(i))) { showPhoto(i); return; } }
   if (filter !== 'all') for (let d = 1; d <= FILES.length; d++) { const i = (cur + d) % FILES.length; if (['todo', 'progress'].includes(statusPC(FILES[i].path))) { showPhoto(i); return; } }
-  toast('All photos are done or left out.');
+  toast('All photos are finished or left out.');
 }
 async function nextProblem() {   // next sign that still needs a language or a required label, starting after the selected box
   const n = FILES.length; if (!n) return;
@@ -1593,7 +1593,7 @@ function refresh(noPanel) {
 // ───────────────────────── photo list (built once, updated in place) ─────────────────────────
 const ROWS = new Map(); let thumbIO = null, FIDX = new Map();
 const idxOf = p => (FIDX.has(p) ? FIDX.get(p) : -1);
-const FILTERS = [['all', 'All'], ['open', 'Not finished'], ['progress', 'In progress'], ['done', 'Done'], ['excluded', 'Excluded']];
+const FILTERS = [['all', 'All'], ['open', 'Not finished'], ['progress', 'In progress'], ['done', 'Finished'], ['excluded', 'Left out']];
 // does a photo with status st belong to filter f? ("Not finished" = to do + in progress)
 const inFilter = (f, st) => f === 'all' || f === st || (f === 'open' && (st === 'todo' || st === 'progress'));
 function buildList() {
@@ -1624,7 +1624,7 @@ function updateList() {
   const fb = $('#filters');
   FILTERS.forEach(([k, l], i) => { const b = fb.children[i]; if (b) { b.textContent = `${l} ${counts[k]}`; b.classList.toggle('on', filter === k); } });
   const act = counts.all - counts.excluded;
-  $('#progtxt').textContent = `${counts.done}/${act} done`;
+  $('#progtxt').textContent = `${counts.done}/${act} finished`;
   $('#progfill').style.width = act ? (100 * counts.done / act) + '%' : '0';
 }
 
@@ -1724,17 +1724,17 @@ function renderBar() {
     el('span', { style: 'flex:1' }));
   if (st === 'excluded') b.append(el('button', { class: 'btn', onclick: toggleExclude, title: 'X' }, 'Restore photo', el('kbd', {}, 'X')));
   else b.append((st === 'done' ? el('button', { class: 'btn', id: 'b-reopen', onclick: reopenPhoto, title: 'Make this photo unfinished again, so you can change it' }, 'Reopen')
-      : el('button', { class: 'btn ok', onclick: toggleDone, title: 'Mark the photo done and go to the next unfinished one (Enter)' }, 'Mark done', el('kbd', {}, '↵'))),
-    el('button', { class: 'btn danger', onclick: doExclude, title: 'Leave this photo out (X, undo with Ctrl+Z)' }, 'Exclude', el('kbd', {}, 'X')), el('button', { class: 'btn', onclick: fitView, title: 'Fit to window (F)' }, 'Fit'));
+      : el('button', { class: 'btn ok', onclick: toggleDone, title: 'Finish the photo and go to the next unfinished one (Enter)' }, 'Finish photo', el('kbd', {}, '↵'))),
+    el('button', { class: 'btn danger', onclick: doExclude, title: 'Leave this photo out (X, undo with Ctrl+Z)' }, 'Leave out', el('kbd', {}, 'X')), el('button', { class: 'btn', onclick: fitView, title: 'Fit to window (F)' }, 'Fit'));
 }
 function updHint() {
   const h = $('#hint'); let t = '';
   if (!curPath || loading || loadErr) t = '';
   else if (statusPC(curPath) === 'excluded') t = 'This photo is left out. Press X or click Restore photo to bring it back.';
   else if (tool === 'sign' || tool === 'blur') t = `Drag on the photo to draw a ${tool} box · Esc cancels` + (prefs.sticky || stickyNow ? ' · tool stays on (V to stop)' : ` · Shift+${tool[0].toUpperCase()} keeps it on`);
-  else if (SEL.length === 1) t = SEL[0].id[0] === 'k' ? 'Drag an edge or corner to resize · round handle rotates · Del delete · Tab next box' : '1–9 add a language · L type a language · C copy from previous sign · Tab next box · Z zoom · Del delete';
+  else if (SEL.length === 1) t = SEL[0].id[0] === 'k' ? 'Drag an edge or corner to resize · round handle rotates · Del delete · Tab next box' : '1–9 add a language · L type a language · Tab next box · Z zoom · Del delete';
   else if (SEL.length > 1) t = 'Shift-click adds / removes boxes · labels in the panel apply to all selected signs';
-  else t = 'S sign box · B blur box · Enter done · X exclude · N next open photo · E next sign to fix · ← → photos · ? all keys';
+  else t = 'S sign box · B blur box · Enter finish photo · X leave out · N next unfinished photo · E next sign to fix · ← → photos · ? all keys';
   h.textContent = t; h.style.display = t ? 'block' : 'none';
 }
 
@@ -2249,7 +2249,7 @@ $('#f-import').onchange = async ev => {
     if (!o.config || !o.appearances) throw new Error('missing config / appearances');
     if (hasWork()) {
       const f0 = facts(serialize(false)), f1 = facts(o);
-      const v = await ask('Replace the current project?', el('div', {}, el('p', {}, `The imported file has ${f1.signs} signs and ${f1.done} photos done. It replaces the project that is open now (${f0.signs} signs, ${f0.done} photos done).`),
+      const v = await ask('Replace the current project?', el('div', {}, el('p', {}, `The imported file has ${f1.signs} signs and ${f1.done} photos finished. It replaces the project that is open now (${f0.signs} signs, ${f0.done} photos finished).`),
         el('p', { class: 'small muted' }, 'The current project is saved as a backup first (Settings → Backups). To add someone else’s work instead of replacing yours, use Settings → Combine projects.')),
         [{ label: 'Replace', cls: 'primary', value: true, id: 'import-ok' }, { label: 'Cancel', value: false }]);
       if (!v) return;
